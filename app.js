@@ -1,20 +1,34 @@
 const express = require('express');
-
 const profileRoutes = require('./routes/profileRoutes');
-const logger = require('./middleware/logger');
-const { notFound, errorHandler } = require('./middleware/errorHandlers');
 
 const app = express();
+const PORT = 3000;
 
-app.use(logger);
-
-// Parses JSON request bodies and puts the result into req.body
+// Parses JSON request bodies into req.body
 app.use(express.json());
+
+// Logger middleware: prints every request
+app.use((req, res, next) => {
+  console.log(req.method, req.url);
+  next();
+});
 
 app.use('/api/profiles', profileRoutes);
 
-// These must come last: they run only if no route above answered
-app.use(notFound);
-app.use(errorHandler);
+// 404 for unknown routes
+app.use((req, res) => {
+  res.status(404).json({ error: `Route ${req.method} ${req.originalUrl} not found` });
+});
 
-module.exports = app;
+// Centralized error handler (4 parameters)
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Request body is not valid JSON' });
+  }
+  console.error(err);
+  res.status(500).json({ error: 'Internal server error' });
+});
+
+app.listen(PORT, () => {
+  console.log(`Portfolio API is running at http://localhost:${PORT}`);
+});

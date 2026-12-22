@@ -1,4 +1,4 @@
-// The data lives in memory, so it resets when the server restarts
+// Data is stored in an array, so it resets when the server restarts
 const profiles = [
   {
     id: 1,
@@ -18,7 +18,6 @@ const profiles = [
   },
 ];
 
-// Only goes up, so the id of a deleted profile is never used again
 let nextId = 3;
 
 function findAll() {
@@ -26,32 +25,26 @@ function findAll() {
 }
 
 function findById(id) {
-  return profiles.find((profile) => profile.id === id);
+  return profiles.find((p) => p.id === id);
 }
 
 function create(data) {
-  const profile = { id: nextId, ...data };
-  nextId += 1;
+  const profile = { id: nextId++, ...data };
   profiles.push(profile);
   return profile;
 }
 
-// Returns the updated profile, or null if there is no such id
 function update(id, data) {
-  const index = profiles.findIndex((profile) => profile.id === id);
-  if (index === -1) return null;
-
-  profiles[index] = { id, ...data };
-  return profiles[index];
+  const profile = findById(id);
+  if (!profile) return null;
+  Object.assign(profile, data);
+  return profile;
 }
 
-// Returns the deleted profile, or null if there is no such id
 function remove(id) {
-  const index = profiles.findIndex((profile) => profile.id === id);
+  const index = profiles.findIndex((p) => p.id === id);
   if (index === -1) return null;
-
-  const [removed] = profiles.splice(index, 1);
-  return removed;
+  return profiles.splice(index, 1)[0];
 }
 
 module.exports = { findAll, findById, create, update, remove };

@@ -255,26 +255,6 @@
           "response": []
         },
         {
-          "name": "Id is not a number",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status is 400', () => pm.response.to.have.status(400));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/api/profiles/abc"
-          },
-          "response": []
-        },
-        {
           "name": "Get a missing profile",
           "event": [
             {

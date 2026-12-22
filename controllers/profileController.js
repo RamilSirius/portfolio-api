@@ -1,40 +1,37 @@
-const profileModel = require('../models/profileModel');
-
-function sendNotFound(res, id) {
-  res.status(404).json({ error: `Profile with id ${id} not found` });
-}
+const Profile = require('../models/profileModel');
 
 function getAllProfiles(req, res) {
-  res.json(profileModel.findAll());
+  res.json(Profile.findAll());
 }
 
 function getProfile(req, res) {
-  const { id } = res.locals;
-  const profile = profileModel.findById(id);
-  if (!profile) return sendNotFound(res, id);
-
+  const profile = Profile.findById(Number(req.params.id));
+  if (!profile) {
+    return res.status(404).json({ error: `Profile with id ${req.params.id} not found` });
+  }
   res.json(profile);
 }
 
-// validateProfile has already checked the data and put it into res.locals.profile
 function createProfile(req, res) {
-  const profile = profileModel.create(res.locals.profile);
+  const { name, email, title, bio, skills } = req.body;
+  const profile = Profile.create({ name, email, title, bio, skills: skills || [] });
   res.status(201).json(profile);
 }
 
 function updateProfile(req, res) {
-  const { id } = res.locals;
-  const profile = profileModel.update(id, res.locals.profile);
-  if (!profile) return sendNotFound(res, id);
-
+  const { name, email, title, bio, skills } = req.body;
+  const profile = Profile.update(Number(req.params.id), { name, email, title, bio, skills: skills || [] });
+  if (!profile) {
+    return res.status(404).json({ error: `Profile with id ${req.params.id} not found` });
+  }
   res.json(profile);
 }
 
 function deleteProfile(req, res) {
-  const { id } = res.locals;
-  const profile = profileModel.remove(id);
-  if (!profile) return sendNotFound(res, id);
-
+  const profile = Profile.remove(Number(req.params.id));
+  if (!profile) {
+    return res.status(404).json({ error: `Profile with id ${req.params.id} not found` });
+  }
   res.json({ message: 'Profile deleted', profile });
 }
 
